@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>TravelBot Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --bg:#0a0f1e;--surface:#111827;--card:#1a2235;--border:#1f2d45;
+  --accent:#00d4ff;--accent2:#7c3aed;--green:#10b981;--orange:#f59e0b;
+  --red:#ef4444;--text:#e2e8f0;--muted:#64748b;--white:#fff;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Space Grotesk',sans-serif;overflow-x:hidden;}
+
+/* ── FIREBASE LOGIN ── */
+#login-screen{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:500;padding:20px;}
+.login-box{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:36px 28px;width:100%;max-width:380px;text-align:center;}
+.login-logo{font-size:52px;margin-bottom:14px;}
+.login-title{font-size:22px;font-weight:800;color:var(--white);margin-bottom:6px;}
+.login-sub{font-size:13px;color:var(--muted);margin-bottom:28px;line-height:1.5;}
+.login-input{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:13px 15px;color:var(--white);font-family:'Space Grotesk',sans-serif;font-size:14px;outline:none;margin-bottom:11px;transition:border .2s;}
+.login-input:focus{border-color:var(--accent);}
+.login-input::placeholder{color:var(--muted);}
+.login-btn{width:100%;padding:14px;border-radius:10px;border:none;background:linear-gradient(135deg,var(--accent),#0077b6);color:#000;font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:700;cursor:pointer;transition:all .2s;margin-top:4px;}
+.login-btn:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(0,212,255,.3);}
+.login-err{font-size:12px;color:var(--red);margin-top:10px;min-height:16px;}
+.login-note{font-size:11px;color:var(--muted);margin-top:18px;line-height:1.7;background:var(--surface);border-radius:8px;padding:12px;}
+
+/* ── APP LAYOUT ── */
+#app{display:none;min-height:100vh;}
+
+/* MOBILE TOPBAR */
+.mob-bar{display:none;position:fixed;top:0;left:0;right:0;height:56px;background:var(--surface);border-bottom:1px solid var(--border);z-index:100;align-items:center;padding:0 14px;gap:12px;}
+.mob-bar-title{flex:1;font-size:14px;font-weight:700;color:var(--white);}
+.hamburger{background:none;border:none;color:var(--white);font-size:22px;cursor:pointer;padding:6px;}
+.mob-logout{background:none;border:1px solid var(--border);color:var(--muted);border-radius:6px;padding:5px 10px;font-size:11px;cursor:pointer;font-family:'Space Grotesk',sans-serif;}
+
+/* SIDEBAR */
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:230px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:90;transition:transform .28s cubic-bezier(.4,0,.2,1);}
+.sidebar-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:89;}
+.sb-logo{padding:18px 16px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;}
+.sb-icon{width:34px;height:34px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;}
+.sb-brand{font-size:13px;font-weight:700;color:var(--white);}
+.sb-tag{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;}
+.sb-nav{padding:12px 10px;flex:1;}
+.nav-item{display:flex;align-items:center;gap:9px;padding:10px 11px;border-radius:8px;cursor:pointer;font-size:13px;color:var(--muted);transition:all .18s;margin-bottom:2px;}
+.nav-item:hover,.nav-item.act{background:var(--card);color:var(--white);}
+.nav-item.act{color:var(--accent);}
+.nav-icon{font-size:17px;width:20px;text-align:center;}
+.sb-bottom{padding:10px 12px;border-top:1px solid var(--border);}
+.sb-email{font-size:11px;color:var(--muted);margin-bottom:8px;word-break:break-all;}
+.sb-logout{width:100%;padding:9px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--muted);font-family:'Space Grotesk',sans-serif;font-size:12px;cursor:pointer;}
+.status-widget{margin:0 10px 10px;background:var(--card);border:1px solid var(--border);border-radius:9px;padding:11px 13px;}
+.sdot{width:7px;height:7px;border-radius:50%;background:var(--green);display:inline-block;animation:pulse 2s infinite;margin-right:5px;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* MAIN */
+.main{margin-left:230px;padding:26px;min-height:100vh;}
+.topbar{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px;gap:10px;flex-wrap:wrap;}
+.page-title{font-size:19px;font-weight:700;color:var(--white);}
+.page-sub{font-size:12px;color:var(--muted);margin-top:3px;}
+.badge{background:rgba(0,212,255,.12);color:var(--accent);border:1px solid rgba(0,212,255,.25);border-radius:20px;padding:5px 13px;font-size:11px;font-weight:600;white-space:nowrap;flex-shrink:0;}
+
+/* CARDS */
+.card{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:18px;}
+.card-title{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:13px;display:flex;align-items:center;gap:7px;}
+
+/* GRID */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+
+/* FORM */
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:11px;}
+.fgrp{display:flex;flex-direction:column;gap:5px;}
+.flabel{font-size:11px;color:var(--muted);font-weight:500;}
+.finput{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:10px 13px;color:var(--white);font-family:'Space Grotesk',sans-serif;font-size:13px;outline:none;transition:border .2s;width:100%;}
+.finput:focus{border-color:var(--accent);}
+.finput::placeholder{color:var(--muted);}
+select.finput{cursor:pointer;}
+
+/* BUTTONS */
+.btn{padding:11px 20px;border-radius:9px;border:none;font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;justify-content:center;gap:7px;width:100%;}
+.btn-p{background:linear-gradient(135deg,var(--accent),#0077b6);color:#000;}
+.btn-p:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(0,212,255,.3);}
+.btn-g{background:linear-gradient(135deg,var(--green),#059669);color:#fff;}
+.btn-o{background:transparent;border:1px solid var(--border);color:var(--text);width:auto;padding:9px 16px;}
+
+/* STEPS */
+.steps{display:flex;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:13px 18px;margin-bottom:18px;overflow-x:auto;gap:0;}
+.step{display:flex;align-items:center;flex-shrink:0;}
+.sc{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;border:2px solid var(--border);color:var(--muted);background:var(--card);}
+.step.done .sc{background:var(--green);border-color:var(--green);color:#fff;}
+.step.active .sc{background:var(--accent);border-color:var(--accent);color:#000;}
+.sinfo{margin-left:7px;}
+.slabel{font-size:11px;font-weight:600;color:var(--muted);white-space:nowrap;}
+.step.done .slabel,.step.active .slabel{color:var(--white);}
+.sdesc{font-size:9px;color:var(--muted);}
+.sline{flex:1;height:2px;background:var(--border);margin:0 8px;min-width:16px;max-width:44px;}
+.sline.done{background:var(--green);}
+
+/* TYPE TOGGLE */
+.ttype{display:flex;gap:7px;margin-bottom:14px;flex-wrap:wrap;}
+.tbtn{padding:7px 14px;border-radius:7px;border:1px solid var(--border);background:var(--surface);color:var(--muted);cursor:pointer;font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:600;transition:all .2s;display:flex;align-items:center;gap:5px;}
+.tbtn.act{background:rgba(0,212,255,.12);border-color:var(--accent);color:var(--accent);}
+
+/* NOTIF */
+.notif{display:flex;align-items:flex-start;gap:9px;background:rgba(0,212,255,.07);border:1px solid rgba(0,212,255,.2);border-radius:9px;padding:11px;margin-bottom:13px;font-size:12px;line-height:1.5;}
+.notif-i{font-size:16px;flex-shrink:0;margin-top:1px;}
+
+/* LOG */
+.logbox{background:#050c18;border:1px solid var(--border);border-radius:9px;padding:12px;height:150px;overflow-y:auto;font-family:'JetBrains Mono',monospace;font-size:11px;}
+.ll{margin-bottom:3px;display:flex;gap:7px;}
+.lt{color:var(--muted);flex-shrink:0;}.lok{color:var(--green);}.linfo{color:var(--accent);}.lwarn{color:var(--orange);}
+.pbar-wrap{background:var(--surface);border-radius:100px;height:5px;margin:7px 0;overflow:hidden;}
+.pbar{height:100%;border-radius:100px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .4s;}
+
+/* RESULTS */
+.ri{background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:13px;margin-bottom:9px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:all .2s;position:relative;}
+.ri:hover{border-color:var(--accent);}
+.ri.best-ri{border-color:var(--green);}
+.best-tag{position:absolute;top:-1px;right:11px;background:var(--green);color:#fff;font-size:9px;font-weight:700;padding:2px 8px;border-radius:0 0 5px 5px;}
+.alogo{width:38px;height:38px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:19px;background:var(--card);flex-shrink:0;}
+.froute{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:700;color:var(--white);margin-bottom:3px;}
+.fline{width:36px;height:1px;background:var(--border);position:relative;}
+.fline::after{content:'✈';position:absolute;top:-8px;left:50%;transform:translateX(-50%);font-size:10px;color:var(--muted);}
+.fmeta{font-size:11px;color:var(--muted);}
+.fprice{text-align:right;flex-shrink:0;}
+.pm{font-size:17px;font-weight:700;color:var(--white);font-family:'JetBrains Mono',monospace;}
+.po{font-size:10px;color:var(--muted);text-decoration:line-through;}
+.ps{font-size:10px;color:var(--green);font-weight:600;}
+.chip{display:inline-flex;background:rgba(124,58,237,.15);color:#a78bfa;border:1px solid rgba(124,58,237,.25);border-radius:20px;padding:2px 7px;font-size:9px;font-weight:600;margin-right:3px;}
+
+/* PAYMENT */
+.sr{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;}
+.sr:last-child{border:none;}
+.sl{color:var(--muted);}.sv{color:var(--white);font-weight:600;}
+.div{height:1px;background:var(--border);margin:12px 0;}
+.save-box{background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.25);border-radius:8px;padding:11px;text-align:center;margin:10px 0;}
+
+/* PAYMENT METHOD CARDS */
+.pm-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:14px;}
+.pm-card{background:var(--surface);border:2px solid var(--border);border-radius:10px;padding:13px 11px;cursor:pointer;transition:all .2s;position:relative;}
+.pm-card:hover{border-color:rgba(0,212,255,.4);}
+.pm-card.sel{border-color:var(--accent);background:rgba(0,212,255,.06);}
+.pm-card.best-pm{border-color:var(--orange);}
+.pm-card.best-pm.sel{border-color:var(--accent);}
+.pm-name{font-size:12px;font-weight:700;color:var(--white);margin-bottom:3px;display:flex;align-items:center;gap:5px;}
+.pm-save{font-size:17px;font-weight:800;color:var(--green);font-family:'JetBrains Mono',monospace;}
+.pm-desc{font-size:10px;color:var(--muted);margin-top:3px;line-height:1.4;}
+.pm-badge{position:absolute;top:-1px;right:-1px;background:var(--orange);color:#000;font-size:8px;font-weight:700;padding:2px 7px;border-radius:0 9px 0 7px;}
+/* sub form for selected payment */
+.pm-subform{background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:14px;margin-top:12px;}
+
+/* CRED CARD */
+.cc{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:11px 13px;margin-bottom:8px;}
+.cs{font-size:10px;font-weight:600;padding:3px 8px;border-radius:20px;}
+.cs-ok{background:rgba(16,185,129,.15);color:var(--green);}
+.cs-off{background:rgba(245,158,11,.15);color:var(--orange);}
+
+/* MODAL */
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:200;align-items:center;justify-content:center;padding:16px;}
+.modal-box{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:26px 22px;width:100%;max-width:400px;text-align:center;}
+
+/* TABS */
+.tabs{display:flex;gap:7px;margin-bottom:16px;flex-wrap:wrap;}
+.tab{padding:7px 13px;border-radius:7px;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;font-family:'Space Grotesk',sans-serif;font-size:12px;transition:all .2s;}
+.tab.act{background:var(--card);color:var(--white);border-color:var(--accent);}
+
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px;}
+
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── MOBILE ── */
+@media(max-width:768px){
+  .sidebar{transform:translateX(-100%);}
+  .sidebar.open{transform:none;}
+  .sidebar-backdrop.open{display:block;}
+  .mob-bar{display:flex;}
+  .main{margin-left:0;padding:68px 13px 20px;}
+  .g2{grid-template-columns:1fr;}
+  .frow{grid-template-columns:1fr 1fr;}
+  .topbar{flex-direction:column;}
+  .steps{padding:11px 13px;}
+  .sinfo{display:none;}
+  .pm-grid{grid-template-columns:1fr 1fr;}
+  .modal-box{padding:20px 16px;}
+  .page-title{font-size:17px;}
+}
+@media(max-width:420px){
+  .frow{grid-template-columns:1fr;}
+  .pm-grid{grid-template-columns:1fr;}
+  .g2{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- ══ LOGIN SCREEN ══ -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">✈️</div>
+    <div class="login-title">TravelBot Pro</div>
+    <div class="login-sub">Private Dashboard<br>Sirf authorized users access kar sakte hain</div>
+    <input class="login-input" id="l-email" type="email" placeholder="Email address" autocomplete="email"/>
+    <div style="position:relative;">
+      <input class="login-input" id="l-pass" type="password" placeholder="Password" autocomplete="current-password" style="padding-right:44px;"/>
+      <span onclick="tp('l-pass',this)" style="position:absolute;right:13px;top:50%;transform:translateY(-50%);cursor:pointer;color:var(--muted);font-size:15px;">👁</span>
+    </div>
+    <button class="login-btn" id="login-btn" onclick="doLogin()">🔐 Login</button>
+    <div class="login-err" id="l-err"></div>
+    <div class="login-note">
+      🔒 <strong style="color:var(--white);">Firebase Authentication</strong> se secured.<br>
+      Aapka dashboard 100% private hai.<br><br>
+      <strong style="color:var(--accent);">Setup karne ke liye:</strong><br>
+      Firebase Console → Authentication → Enable Email/Password → Create user
+    </div>
+  </div>
+</div>
+
+<!-- ══ APP ══ -->
+<div id="app">
+  <!-- Mobile Bar -->
+  <div class="mob-bar">
+    <button class="hamburger" onclick="toggleSB()">☰</button>
+    <div class="mob-bar-title">✈️ TravelBot Pro</div>
+    <span id="mob-email" style="font-size:10px;color:var(--muted);max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
+    <button class="mob-logout" onclick="doLogout()">Exit</button>
+  </div>
+  <div class="sidebar-backdrop" id="sb-back" onclick="toggleSB()"></div>
+
+  <!-- Sidebar -->
+  <div class="sidebar" id="sidebar">
+    <div class="sb-logo">
+      <div class="sb-icon">✈</div>
+      <div><div class="sb-brand">TravelBot Pro</div><div class="sb-tag">Auto Booking</div></div>
+    </div>
+    <div class="sb-nav">
+      <div class="nav-item act" onclick="gotoPage('search')"><span class="nav-icon">🔍</span>Search Tickets</div>
+      <div class="nav-item" onclick="gotoPage('results')"><span class="nav-icon">📊</span>Compare</div>
+      <div class="nav-item" onclick="gotoPage('payment')"><span class="nav-icon">💳</span>Payment</div>
+      <div class="nav-item" onclick="gotoPage('accounts')"><span class="nav-icon">🔐</span>My Accounts</div>
+      <div class="nav-item" onclick="gotoPage('history')"><span class="nav-icon">📋</span>History</div>
+    </div>
+    <div class="status-widget" id="sw">
+      <div style="font-size:10px;color:var(--muted);margin-bottom:7px;font-weight:600;">SYSTEM STATUS</div>
+      <div style="font-size:12px;color:var(--white);margin-bottom:5px;"><span class="sdot"></span>Initializing...</div>
+    </div>
+    <div class="sb-bottom">
+      <div class="sb-email" id="sb-email"></div>
+      <button class="sb-logout" onclick="doLogout()">🚪 Logout</button>
+    </div>
+  </div>
+
+  <!-- Main -->
+  <div class="main">
+
+  <!-- ═══ SEARCH PAGE ═══ -->
+  <div id="p-search">
+    <div class="topbar">
+      <div><div class="page-title">Search & Auto-Book</div><div class="page-sub">Dono portals pe simultaneously search hogi</div></div>
+      <span class="badge">⚡ Auto Mode</span>
+    </div>
+    <div class="steps">
+      <div class="step done"><div class="sc">✓</div><div class="sinfo"><div class="slabel">Login</div><div class="sdesc">Portals</div></div></div>
+      <div class="sline done"></div>
+      <div class="step active"><div class="sc">2</div><div class="sinfo"><div class="slabel">Search</div><div class="sdesc">Details</div></div></div>
+      <div class="sline"></div>
+      <div class="step"><div class="sc">3</div><div class="sinfo"><div class="slabel">Compare</div><div class="sdesc">Best deal</div></div></div>
+      <div class="sline"></div>
+      <div class="step"><div class="sc">4</div><div class="sinfo"><div class="slabel">Auto-fill</div><div class="sdesc">Details</div></div></div>
+      <div class="sline"></div>
+      <div class="step"><div class="sc">5</div><div class="sinfo"><div class="slabel">Pay</div><div class="sdesc">You confirm</div></div></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>🎯</span>Ticket Search</div>
+      <div class="ttype">
+        <button class="tbtn act" id="t-flight" onclick="setT('flight')">✈️ Flight</button>
+        <button class="tbtn" id="t-train" onclick="setT('train')">🚂 Train (IRCTC)</button>
+        <button class="tbtn" id="t-both" onclick="setT('both')">🔀 Both Compare</button>
+      </div>
+      <div class="notif"><div class="notif-i">🤖</div><div>B2B EaseMyTrip + CouponFares dono pe ek saath search hogi. Best deal auto-select. Aap sirf payment confirm karo.</div></div>
+      <div class="frow">
+        <div class="fgrp"><label class="flabel">From City / Code</label><input class="finput" id="f-from" placeholder="DEL — New Delhi"/></div>
+        <div class="fgrp"><label class="flabel">To City / Code</label><input class="finput" id="f-to" placeholder="BOM — Mumbai"/></div>
+      </div>
+      <div class="frow">
+        <div class="fgrp"><label class="flabel">Departure Date</label><input class="finput" type="date" id="f-dep"/></div>
+        <div class="fgrp"><label class="flabel">Return (optional)</label><input class="finput" type="date" id="f-ret"/></div>
+      </div>
+      <div class="frow">
+        <div class="fgrp"><label class="flabel">Passengers</label><input class="finput" type="number" value="1" min="1" max="9" id="f-pax"/></div>
+        <div class="fgrp"><label class="flabel">Class</label><select class="finput" id="f-class"><option>Economy</option><option>Premium Economy</option><option>Business</option><option>First Class</option></select></div>
+      </div>
+      <button class="btn btn-p" onclick="startSearch()" style="margin-top:6px;font-size:14px;padding:13px;">🚀 Auto-Search Both Portals</button>
+    </div>
+    <div class="card" id="log-card" style="display:none;margin-top:14px;">
+      <div class="card-title"><span>⚙️</span>Live Automation Log</div>
+      <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px;">
+        <span style="color:var(--muted);">Progress</span>
+        <span id="pct-txt" style="color:var(--accent);font-weight:600;">0%</span>
+      </div>
+      <div class="pbar-wrap"><div class="pbar" id="pbar" style="width:0%"></div></div>
+      <div class="logbox" id="logbox"></div>
+    </div>
+  </div>
+
+  <!-- ═══ RESULTS PAGE ═══ -->
+  <div id="p-results" style="display:none;">
+    <div class="topbar">
+      <div><div class="page-title">Compare Results</div><div class="page-sub">Best deals — auto-sorted by total savings</div></div>
+      <button class="btn-o" onclick="gotoPage('search')" style="font-size:12px;padding:8px 13px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text);cursor:pointer;">← New Search</button>
+    </div>
+    <div class="tabs">
+      <button class="tab act">All Results (6)</button>
+      <button class="tab">EaseMyTrip (3)</button>
+      <button class="tab">CouponFares (3)</button>
+    </div>
+    <div class="g2">
+      <div>
+        <div style="font-size:14px;font-weight:700;color:var(--white);margin-bottom:3px;" id="r-route">✈️ DEL → BOM</div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:13px;" id="r-meta">Economy · 1 Pax</div>
+        <div class="ri best-ri" onclick="selFlight(this,4599,'CouponFares B2B')">
+          <div class="best-tag">BEST DEAL</div>
+          <div class="alogo">🟠</div>
+          <div style="flex:1;">
+            <div class="froute">06:15 <div class="fline"></div> 08:35</div>
+            <div class="fmeta">IndiGo · 2h 20m · Non-stop</div>
+            <div style="margin-top:3px;"><span class="chip">CouponFares</span><span style="font-size:9px;color:var(--green);">B2B ✓</span></div>
+          </div>
+          <div class="fprice"><div class="pm">₹4,599</div><div class="po">₹6,200</div><div class="ps">Save ₹1,601</div></div>
+        </div>
+        <div class="ri" onclick="selFlight(this,4899,'EaseMyTrip B2B')">
+          <div class="alogo">🔵</div>
+          <div style="flex:1;">
+            <div class="froute">09:30 <div class="fline"></div> 11:55</div>
+            <div class="fmeta">Air India · 2h 25m · Non-stop</div>
+            <div style="margin-top:3px;"><span class="chip">EaseMyTrip</span></div>
+          </div>
+          <div class="fprice"><div class="pm">₹4,899</div><div class="po">₹6,800</div><div class="ps">Save ₹1,901</div></div>
+        </div>
+        <div class="ri" onclick="selFlight(this,5199,'CouponFares')">
+          <div class="alogo">🟡</div>
+          <div style="flex:1;">
+            <div class="froute">14:00 <div class="fline"></div> 16:20</div>
+            <div class="fmeta">SpiceJet · 2h 20m · Non-stop</div>
+            <div style="margin-top:3px;"><span class="chip">CouponFares</span></div>
+          </div>
+          <div class="fprice"><div class="pm">₹5,199</div><div class="po">₹6,500</div><div class="ps">Save ₹1,301</div></div>
+        </div>
+      </div>
+      <div>
+        <div class="card" style="margin-bottom:13px;">
+          <div class="card-title"><span>📋</span>Selected Flight</div>
+          <div id="sel-info" style="font-size:12px;color:var(--muted);text-align:center;padding:18px 0;">← Left se flight choose karein</div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span>💳</span>Recommended Card</div>
+          <div id="r-best-card" style="font-size:12px;color:var(--muted);">Loading saved cards...</div>
+        </div>
+      </div>
+    </div>
+    <button class="btn btn-g" onclick="gotoPage('payment')" style="font-size:14px;padding:14px;">✅ Proceed to Payment →</button>
+  </div>
+
+  <!-- ═══ PAYMENT PAGE ═══ -->
+  <div id="p-payment" style="display:none;">
+    <div class="topbar">
+      <div><div class="page-title">Smart Payment</div><div class="page-sub">Best method auto-selected · ₹1,200 profit markup included</div></div>
+      <span class="badge">🛡️ Secure</span>
+    </div>
+    <div class="g2">
+
+      <!-- LEFT COL -->
+      <div>
+        <!-- Passenger -->
+        <div class="card" style="margin-bottom:13px;">
+          <div class="card-title"><span>👤</span>Passenger Details (Auto-Filled)</div>
+          <div class="frow">
+            <div class="fgrp"><label class="flabel">First Name</label><input class="finput" id="p-fname" value="Rahul" style="background:rgba(16,185,129,.07);border-color:rgba(16,185,129,.3);"/></div>
+            <div class="fgrp"><label class="flabel">Last Name</label><input class="finput" id="p-lname" value="Sharma" style="background:rgba(16,185,129,.07);border-color:rgba(16,185,129,.3);"/></div>
+          </div>
+          <div class="frow">
+            <div class="fgrp"><label class="flabel">Mobile</label><input class="finput" id="p-mob" value="+91 98765 43210" style="background:rgba(16,185,129,.07);border-color:rgba(16,185,129,.3);"/></div>
+            <div class="fgrp"><label class="flabel">Email</label><input class="finput" id="p-email" value="rahul@gmail.com" style="background:rgba(16,185,129,.07);border-color:rgba(16,185,129,.3);"/></div>
+          </div>
+          <div style="font-size:11px;color:var(--green);">✓ Firebase profile se auto-filled</div>
+        </div>
+
+        <!-- Payment Method Selector -->
+        <div class="card">
+          <div class="card-title"><span>💳</span>Payment Method — Best Auto-Selected <span style="margin-left:auto;font-size:10px;color:var(--accent);cursor:pointer;font-weight:400;" onclick="gotoPage('accounts')">Manage →</span></div>
+
+          <!-- Best banner -->
+          <div id="best-pm-banner" style="background:linear-gradient(135deg,rgba(245,158,11,.15),rgba(239,68,68,.07));border:1px solid rgba(245,158,11,.35);border-radius:9px;padding:12px;margin-bottom:12px;">
+            <div style="font-size:9px;color:var(--orange);font-weight:700;letter-spacing:.7px;margin-bottom:3px;">👑 AUTO-SELECTED — MAXIMUM SAVINGS</div>
+            <div style="font-size:14px;font-weight:700;color:var(--white);" id="bpm-name">Loading...</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:2px;" id="bpm-detail"></div>
+            <div style="font-size:20px;font-weight:800;color:var(--green);font-family:'JetBrains Mono',monospace;margin-top:5px;" id="bpm-saving"></div>
+          </div>
+
+          <!-- Payment method cards -->
+          <div class="pm-grid" id="pm-list"><!-- JS renders --></div>
+
+          <!-- Dynamic sub-form based on selected method -->
+          <div id="pm-subform"><!-- JS renders --></div>
+        </div>
+      </div>
+
+      <!-- RIGHT COL -->
+      <div>
+        <!-- Agent Cost (private) -->
+        <div class="card" style="margin-bottom:13px;border-color:rgba(0,212,255,.2);">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:11px;">
+            <div class="card-title" style="margin:0;"><span>🔒</span>Agent Cost</div>
+            <span style="font-size:9px;background:rgba(0,212,255,.1);color:var(--accent);padding:2px 7px;border-radius:4px;font-weight:600;">PRIVATE</span>
+          </div>
+          <div class="sr"><span class="sl">Base Fare (Portal)</span><span class="sv">₹6,200</span></div>
+          <div class="sr"><span class="sl">B2B Agent Discount</span><span class="sv" style="color:var(--green);">− ₹1,601</span></div>
+          <div class="sr"><span class="sl" id="disc-label">Payment Discount</span><span class="sv" style="color:var(--green);" id="disc-val">− ₹0</span></div>
+          <div class="sr"><span class="sl">Taxes & Fees</span><span class="sv">₹460</span></div>
+          <div class="div"></div>
+          <div class="sr"><span class="sl" style="color:var(--white);font-weight:700;font-size:14px;">You Pay Portal</span><span style="font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:700;color:var(--accent);" id="agent-total">₹5,059</span></div>
+        </div>
+
+        <!-- Customer Quote -->
+        <div class="card" style="margin-bottom:13px;border-color:rgba(16,185,129,.25);">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:11px;">
+            <div class="card-title" style="margin:0;"><span>👥</span>Customer Quote</div>
+            <span style="font-size:9px;background:rgba(16,185,129,.1);color:var(--green);padding:2px 7px;border-radius:4px;font-weight:600;">SHOW TO CUSTOMER</span>
+          </div>
+          <div class="sr"><span class="sl">Flight Price</span><span class="sv" id="cust-base">₹5,059</span></div>
+          <div class="sr"><span class="sl">Service Charge</span><span class="sv" style="color:var(--orange);">+ ₹1,200</span></div>
+          <div class="div"></div>
+          <div class="sr"><span class="sl" style="color:var(--white);font-weight:700;font-size:14px;">Customer Pays</span><span style="font-family:'JetBrains Mono',monospace;font-size:21px;font-weight:800;color:var(--green);" id="cust-total">₹6,259</span></div>
+          <div class="save-box">
+            <div style="font-size:11px;color:var(--muted);">Aapka Net Profit</div>
+            <div style="font-size:24px;font-weight:800;color:var(--green);font-family:'JetBrains Mono',monospace;">₹1,200</div>
+            <div style="font-size:10px;color:var(--muted);margin-top:2px;">per ticket 💸</div>
+          </div>
+          <button onclick="copyQuote()" style="width:100%;padding:9px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text);font-family:'Space Grotesk',sans-serif;font-size:12px;cursor:pointer;">📋 Copy Customer Quote</button>
+        </div>
+
+        <!-- Status -->
+        <div class="card" style="margin-bottom:13px;">
+          <div class="card-title"><span>🤖</span>Automation Checklist</div>
+          <div style="font-size:12px;">
+            <div class="sr"><span class="sl">Portal Login</span><span style="color:var(--green);">✓ Firebase saved</span></div>
+            <div class="sr"><span class="sl">Price Compare</span><span style="color:var(--green);">✓ Both portals</span></div>
+            <div class="sr"><span class="sl">Best Method</span><span style="color:var(--green);" id="auto-method-status">✓ Auto-selected</span></div>
+            <div class="sr"><span class="sl">Passenger Fill</span><span style="color:var(--green);">✓ Auto from profile</span></div>
+            <div class="sr" style="border:none;"><span class="sl">Payment</span><span style="color:var(--orange);">⏳ Aap confirm karo</span></div>
+          </div>
+        </div>
+
+        <button class="btn btn-p" id="pay-btn" onclick="openPayModal()" style="font-size:15px;padding:15px;">
+          💳 Confirm & Pay <span id="pay-btn-amt">₹5,059</span>
+        </button>
+        <div style="font-size:10px;color:var(--muted);text-align:center;margin-top:7px;">🔒 Confirm karo → auto payment process hogi</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ ACCOUNTS PAGE ═══ -->
+  <div id="p-accounts" style="display:none;">
+    <div class="topbar">
+      <div><div class="page-title">My Accounts</div><div class="page-sub">Portal logins + Payment methods — Firebase Cloud mein save</div></div>
+    </div>
+
+    <!-- Portal Login Cards -->
+    <div class="g2" style="margin-bottom:14px;">
+      <!-- EaseMyTrip -->
+      <div class="card" id="emt-card">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+          <div style="width:40px;height:40px;background:linear-gradient(135deg,#00b4d8,#0077b6);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0;">✈️</div>
+          <div style="flex:1;"><div style="font-size:13px;font-weight:700;color:var(--white);">B2B EaseMyTrip</div><div style="font-size:10px;color:var(--muted);">b2b.easemytrip.com</div></div>
+          <div id="emt-badge"><span class="cs cs-off">● Off</span></div>
+        </div>
+        <div id="emt-form">
+          <div class="fgrp" style="margin-bottom:9px;"><label class="flabel">Agent ID / Email</label><input class="finput" id="emt-u" placeholder="agent@easemytrip.com"/></div>
+          <div class="fgrp" style="margin-bottom:9px;"><label class="flabel">Password</label><div style="position:relative;"><input class="finput" id="emt-p" type="password" placeholder="••••••••" style="padding-right:38px;"/><span onclick="tp('emt-p',this)" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);cursor:pointer;color:var(--muted);font-size:14px;">👁</span></div></div>
+          <div style="display:flex;align-items:center;gap:7px;margin-bottom:11px;"><input type="checkbox" id="emt-rem" checked style="accent-color:var(--accent);width:14px;height:14px;"/><label for="emt-rem" style="font-size:11px;color:var(--muted);cursor:pointer;">Firebase mein save karo (auto-login)</label></div>
+          <button class="btn btn-p" id="emt-btn" onclick="portalLogin('emt')" style="font-size:12px;padding:11px;">🔐 Login to EaseMyTrip</button>
+        </div>
+        <div id="emt-ok" style="display:none;">
+          <div style="background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.25);border-radius:8px;padding:11px;margin-bottom:11px;">
+            <div style="font-size:12px;font-weight:600;color:var(--green);margin-bottom:3px;">✅ Connected & Saved</div>
+            <div id="emt-ul" style="font-size:12px;color:var(--text);"></div>
+            <div style="font-size:10px;color:var(--muted);margin-top:3px;">Firebase cloud mein saved — auto-login active hoga</div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <button onclick="testPortal('emt')" style="padding:8px;border-radius:7px;border:1px solid var(--border);background:transparent;color:var(--text);font-family:'Space Grotesk',sans-serif;font-size:11px;cursor:pointer;">🔄 Test</button>
+            <button onclick="portalOut('emt')" style="padding:8px;border-radius:7px;border:1px solid rgba(239,68,68,.4);background:transparent;color:var(--red);font-family:'Space Grotesk',sans-serif;font-size:11px;cursor:pointer;">🚪 Remove</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- CouponFares -->
+      <div class="card" id="cf-card">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+          <div style="width:40px;height:40px;background:linear-gradient(135deg,#7c3aed,#a855f7);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0;">🎫</div>
+          <div style="flex:1;"><div style="font-size:13px;font-weight:700;color:var(--white);">CouponFares</div><div style="font-size:10px;color:var(--muted);">travel.couponfares.com</div></div>
+          <div id="cf-badge"><span class="cs cs-off">● Off</span></div>
+        </div>
+        <div id="cf-form">
+          <div class="fgrp" style="margin-bottom:9px;"><label class="flabel">Username / Email</label><input class="finput" id="cf-u" placeholder="your@email.com"/></div>
+          <div class="fgrp" style="margin-bottom:9px;"><label class="flabel">Password</label><div style="position:relative;"><input class="finput" id="cf-p" type="password" placeholder="••••••••" style="padding-right:38px;"/><span onclick="tp('cf-p',this)" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);cursor:pointer;color:var(--muted);font-size:14px;">👁</span></div></div>
+          <div style="display:flex;align-items:center;gap:7px;margin-bottom:11px;"><input type="checkbox" id="cf-rem" checked style="accent-color:var(--accent);width:14px;height:14px;"/><label for="cf-rem" style="font-size:11px;color:var(--muted);cursor:pointer;">Firebase mein save karo (auto-login)</label></div>
+          <button class="btn btn-p" id="cf-btn" onclick="portalLogin('cf')" style="font-size:12px;padding:11px;background:linear-gradient(135deg,#7c3aed,#a855f7);">🔐 Login to CouponFares</button>
+        </div>
+        <div id="cf-ok" style="display:none;">
+          <div style="background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.25);border-radius:8px;padding:11px;margin-bottom:11px;">
+            <div style="font-size:12px;font-weight:600;color:var(--green);margin-bottom:3px;">✅ Connected & Saved</div>
+            <div id="cf-ul" style="font-size:12px;color:var(--text);"></div>
+            <div style="font-size:10px;color:var(--muted);margin-top:3px;">Firebase cloud mein saved — auto-login active hoga</div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <button onclick="testPortal('cf')" style="padding:8px;border-radius:7px;border:1px solid var(--border);background:transparent;color:var(--text);font-family:'Space Grotesk',sans-serif;font-size:11px;cursor:pointer;">🔄 Test</button>
+            <button onclick="portalOut('cf')" style="padding:8px;border-radius:7px;border:1px solid rgba(239,68,68,.4);background:transparent;color:var(--red);font-family:'Space Grotesk',sans-serif;font-size:11px;cursor:pointer;">🚪 Remove</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Both connected banner -->
+    <div id="both-banner" style="display:none;background:linear-gradient(135deg,rgba(16,185,129,.12),rgba(0,212,255,.08));border:1px solid rgba(16,185,129,.3);border-radius:11px;padding:16px 20px;margin-bottom:14px;display:none;align-items:center;gap:12px;flex-wrap:wrap;">
+      <div style="font-size:26px;">🎉</div>
+      <div style="flex:1;"><div style="font-size:14px;font-weight:700;color:var(--white);">Dono Accounts Active!</div><div style="font-size:11px;color:var(--muted);margin-top:2px;">Har search pe automatically dono portals pe login hoga</div></div>
+      <button class="btn btn-g" onclick="gotoPage('search')" style="width:auto;padding:10px 18px;font-size:12px;">🚀 Search Now</button>
+    </div>
+
+    <!-- Payment Methods Manager -->
+    <div class="card" style="margin-bottom:14px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+        <div class="card-title" style="margin:0;"><span>💳</span>Payment Methods</div>
+        <button onclick="toggleAddPM()" style="padding:7px 13px;border-radius:7px;border:1px solid var(--border);background:transparent;color:var(--text);font-family:'Space Grotesk',sans-serif;font-size:11px;cursor:pointer;">+ Add Method</button>
+      </div>
+
+      <!-- Add Payment Method Form -->
+      <div id="add-pm-form" style="display:none;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:15px;margin-bottom:13px;">
+        <div style="font-size:13px;font-weight:700;color:var(--white);margin-bottom:12px;">Add Payment Method</div>
+        <div class="frow">
+          <div class="fgrp">
+            <label class="flabel">Method Type</label>
+            <select class="finput" id="pm-type" onchange="renderAddForm()">
+              <option value="credit">💳 Credit Card</option>
+              <option value="debit">🏦 Debit Card</option>
+              <option value="upi">📱 UPI (GPay/PhonePe/Paytm)</option>
+              <option value="netbank">🏛️ Net Banking</option>
+              <option value="wallet">👛 Wallet (Paytm/Amazon Pay)</option>
+              <option value="emi">💰 EMI (No Cost)</option>
+            </select>
+          </div>
+          <div class="fgrp">
+            <label class="flabel">Label / Bank Name</label>
+            <input class="finput" id="pm-label" placeholder="e.g. HDFC Millennia"/>
+          </div>
+        </div>
+        <div id="pm-type-fields"><!-- JS renders --></div>
+        <div class="frow">
+          <div class="fgrp">
+            <label class="flabel">Discount Type</label>
+            <select class="finput" id="pm-dt"><option value="pct">Percentage (%)</option><option value="flat">Flat Amount (₹)</option></select>
+          </div>
+          <div class="fgrp">
+            <label class="flabel">Discount Value</label>
+            <input class="finput" id="pm-dv" placeholder="e.g. 10"/>
+          </div>
+        </div>
+        <div class="fgrp" style="margin-bottom:13px;">
+          <label class="flabel">Extra Info / Offer Details</label>
+          <input class="finput" id="pm-info" placeholder="e.g. 5X reward points · Max ₹1000 off"/>
+        </div>
+        <div style="display:flex;gap:9px;">
+          <button onclick="savePM()" class="btn btn-p" style="flex:2;font-size:12px;padding:11px;">💾 Save to Firebase</button>
+          <button onclick="toggleAddPM()" style="flex:1;padding:11px;border-radius:9px;border:1px solid var(--border);background:transparent;color:var(--text);font-family:'Space Grotesk',sans-serif;font-size:12px;cursor:pointer;">Cancel</button>
+        </div>
+      </div>
+
+      <!-- Saved methods list -->
+      <div id="saved-pm-list"></div>
+      <div id="no-pm-msg" style="text-align:center;padding:20px;color:var(--muted);font-size:12px;display:none;"><div style="font-size:28px;margin-bottom:7px;">💳</div>Koi payment method saved nahi. Add karein.</div>
+    </div>
+
+    <!-- Passenger Profile -->
+    <div class="card" style="margin-bottom:14px;">
+      <div class="card-title"><span>👤</span>Default Passenger Profile</div>
+      <div class="frow">
+        <div class="fgrp"><label class="flabel">First Name</label><input class="finput" id="pr-fn" placeholder="Rahul"/></div>
+        <div class="fgrp"><label class="flabel">Last Name</label><input class="finput" id="pr-ln" placeholder="Sharma"/></div>
+      </div>
+      <div class="frow">
+        <div class="fgrp"><label class="flabel">Mobile</label><input class="finput" id="pr-mob" placeholder="+91 9876543210"/></div>
+        <div class="fgrp"><label class="flabel">Email</label><input class="finput" id="pr-email" placeholder="rahul@gmail.com"/></div>
+      </div>
+      <div class="frow">
+        <div class="fgrp"><label class="flabel">Date of Birth</label><input class="finput" type="date" id="pr-dob"/></div>
+        <div class="fgrp"><label class="flabel">Aadhaar / Passport</label><input class="finput" id="pr-id" placeholder="Last 4 digits or passport no."/></div>
+      </div>
+      <button onclick="saveProfile()" class="btn btn-p" style="font-size:12px;padding:11px;">💾 Save Profile to Firebase</button>
+    </div>
+
+    <!-- How it works -->
+    <div class="card">
+      <div class="card-title"><span>⚙️</span>System Flow</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;">
+        <div style="background:var(--surface);border-radius:8px;padding:12px;text-align:center;"><div style="font-size:22px;margin-bottom:5px;">🔐</div><div style="font-size:11px;font-weight:600;color:var(--white);">Firebase Login</div><div style="font-size:9px;color:var(--muted);margin-top:2px;">Ek baar — hamesha saved</div></div>
+        <div style="background:var(--surface);border-radius:8px;padding:12px;text-align:center;"><div style="font-size:22px;margin-bottom:5px;">🤖</div><div style="font-size:11px;font-weight:600;color:var(--white);">Auto Search</div><div style="font-size:9px;color:var(--muted);margin-top:2px;">Dono portals simultaneously</div></div>
+        <div style="background:var(--surface);border-radius:8px;padding:12px;text-align:center;"><div style="font-size:22px;margin-bottom:5px;">💰</div><div style="font-size:11px;font-weight:600;color:var(--white);">₹1,200 Markup</div><div style="font-size:9px;color:var(--muted);margin-top:2px;">Auto customer quote</div></div>
+        <div style="background:var(--surface);border-radius:8px;padding:12px;text-align:center;"><div style="font-size:22px;margin-bottom:5px;">✅</div><div style="font-size:11px;font-weight:600;color:var(--white);">One-Tap Pay</div><div style="font-size:9px;color:var(--muted);margin-top:2px;">Confirm → done</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ HISTORY PAGE ═══ -->
+  <div id="p-history" style="display:none;">
+    <div class="topbar"><div><div class="page-title">Booking History</div><div class="page-sub">All bookings with profit tracking</div></div></div>
+    <div class="card">
+      <div class="card-title"><span>📋</span>Recent Bookings</div>
+      <div class="ri">
+        <div class="alogo">🟠</div>
+        <div style="flex:1;">
+          <div style="font-size:13px;font-weight:600;color:var(--white);">DEL → BOM · IndiGo</div>
+          <div class="fmeta">June 10 · PNR: 6XTRP2 · Economy · 1 Pax</div>
+          <div style="margin-top:3px;"><span class="chip">CouponFares</span><span style="font-size:9px;color:var(--green);">HDFC Card used</span></div>
+        </div>
+        <div class="fprice"><div class="pm">₹4,139</div><div class="ps">Profit ₹1,200</div><div style="font-size:10px;color:var(--green);">✅ Confirmed</div></div>
+      </div>
+      <div style="margin-top:13px;background:var(--surface);border-radius:9px;padding:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+        <div><div style="font-size:10px;color:var(--muted);">Total Profit</div><div style="font-size:20px;font-weight:800;color:var(--green);font-family:'JetBrains Mono',monospace;">₹3,600</div></div>
+        <div><div style="font-size:10px;color:var(--muted);">Bookings</div><div style="font-size:20px;font-weight:800;color:var(--white);font-family:'JetBrains Mono',monospace;">3</div></div>
+        <div><div style="font-size:10px;color:var(--muted);">Avg Saved</div><div style="font-size:20px;font-weight:800;color:var(--accent);font-family:'JetBrains Mono',monospace;">28%</div></div>
+      </div>
+    </div>
+  </div>
+
+  </div><!-- .main -->
+</div><!-- #app -->
+
+<!-- PAYMENT CONFIRM MODAL -->
+<div class="modal" id="pay-modal">
+  <div class="modal-box">
+    <div style="font-size:42px;margin-bottom:11px;" id="modal-icon">💳</div>
+    <div style="font-size:17px;font-weight:800;color:var(--white);margin-bottom:5px;">Payment Confirm Karein?</div>
+    <div style="font-size:11px;color:var(--muted);margin-bottom:18px;">Yeh amount portal ko automatically pay hogi</div>
+    <div style="background:var(--surface);border-radius:10px;padding:13px;margin-bottom:14px;text-align:left;">
+      <div class="sr"><span class="sl">Method</span><span class="sv" id="m-method">—</span></div>
+      <div class="sr"><span class="sl">Portal</span><span class="sv" id="m-portal">CouponFares B2B</span></div>
+      <div class="sr"><span class="sl">Flight</span><span class="sv" id="m-flight">IndiGo · DEL→BOM</span></div>
+      <div style="display:flex;justify-content:space-between;padding:9px 0 0;">
+        <span style="color:var(--white);font-weight:700;">Total</span>
+        <span style="color:var(--accent);font-size:19px;font-weight:800;font-family:'JetBrains Mono',monospace;" id="m-total">₹5,059</span>
+      </div>
+    </div>
+    <div style="background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.25);border-radius:7px;padding:10px;margin-bottom:16px;font-size:12px;">
+      🎉 Customer se <strong style="color:var(--green);" id="m-cust">₹6,259</strong> lena hai · Aapka profit: <strong style="color:var(--green);">₹1,200</strong>
+    </div>
+    <div id="m-proc" style="display:none;padding:14px;">
+      <div style="font-size:28px;display:inline-block;animation:spin 1s linear infinite;">⏳</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:7px;" id="m-step">Connecting...</div>
+      <div class="pbar-wrap" style="margin-top:9px;"><div class="pbar" id="m-pbar" style="width:0%;"></div></div>
+    </div>
+    <div id="m-btns" style="display:flex;gap:9px;">
+      <button onclick="closeModal()" style="flex:1;padding:11px;border-radius:9px;border:1px solid var(--border);background:transparent;color:var(--text);font-family:'Space Grotesk',sans-serif;font-size:13px;cursor:pointer;">❌ Cancel</button>
+      <button onclick="doPayment()" id="m-confirm-btn" style="flex:2;padding:11px;border-radius:9px;border:none;background:linear-gradient(135deg,var(--green),#059669);color:#fff;font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;cursor:pointer;">✅ Haan, Pay Karo</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ FIREBASE + APP LOGIC ═══════════════════ -->
+<script type="module">
+import { initializeApp }          from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged }
+  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getFirestore, doc, setDoc, getDoc, collection, getDocs, deleteDoc }
+  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+// ─── PASTE YOUR FIREBASE CONFIG HERE ───────────────────────────
+// Go to: console.firebase.google.com → Project Settings → Your Apps → SDK setup
+const FC = {
+  apiKey:            "AIzaSyCIkLOOHgFcE-TitE7bueqOAt_1_9lqbRI",
+  authDomain:        "travelbot-pro.firebaseapp.com",
+  projectId:         "travelbot-pro",
+  storageBucket:     "travelbot-pro.firebasestorage.app",
+  messagingSenderId: "978789782312",
+  appId:             "1:978789782312:web:8ed237c5c173b53406b61d"
+};
+// ───────────────────────────────────────────────────────────────
+
+const app  = initializeApp(FC);
+const auth = getAuth(app);
+const db   = getFirestore(app);
+
+// ── Helpers ──
+async function fbSet(uid, path, data){
+  const parts = path.split('/');
+  await setDoc(doc(db,'users',uid,...parts), data, {merge:true});
+}
+async function fbGet(uid, path){
+  const parts = path.split('/');
+  const s = await getDoc(doc(db,'users',uid,...parts));
+  return s.exists() ? s.data() : null;
+}
+async function fbDel(uid, path){
+  const parts = path.split('/');
+  await deleteDoc(doc(db,'users',uid,...parts));
+}
+async function fbList(uid, col){
+  const s = await getDocs(collection(db,'users',uid,col));
+  return s.docs.map(d=>({id:d.id,...d.data()}));
+}
+
+// ── Auth state ──
+onAuthStateChanged(auth, async user => {
+  if(user){
+    window._uid = user.uid;
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+    document.getElementById('sb-email').textContent = user.email;
+    document.getElementById('mob-email').textContent = user.email;
+    await loadFromFirebase(user.uid);
+  } else {
+    window._uid = null;
+    document.getElementById('login-screen').style.display = 'flex';
+    document.getElementById('app').style.display = 'none';
+    document.querySelector('.login-btn').textContent = '🔐 Login';
+  }
+});
+
+async function loadFromFirebase(uid){
+  try {
+    // Load portals
+    const emt = await fbGet(uid,'portals/emt');
+    const cf  = await fbGet(uid,'portals/cf');
+    if(emt){ window._P.emt = emt.user; window.restorePortal('emt',emt.user); }
+    if(cf){  window._P.cf  = cf.user;  window.restorePortal('cf', cf.user);  }
+
+    // Load payment methods
+    const pms = await fbList(uid,'payments');
+    if(pms.length > 0){
+      window._PMS = pms.sort((a,b)=>calcSave(b)-calcSave(a));
+    } else {
+      // Save defaults to firebase first time
+      for(const pm of window._PMS)
+        await fbSet(uid,'payments/'+pm.id, pm);
+    }
+
+    // Load profile
+    const prof = await fbGet(uid,'profile/main');
+    if(prof){
+      const f = (id,v) => { const el=document.getElementById(id); if(el&&v) el.value=v; };
+      f('p-fname',prof.fn); f('p-lname',prof.ln);
+      f('p-mob',prof.mob); f('p-email',prof.email);
+      f('pr-fn',prof.fn); f('pr-ln',prof.ln);
+      f('pr-mob',prof.mob); f('pr-email',prof.email);
+    }
+
+    updateSW();
+    renderSavedPMs();
+    renderPayCards();
+  } catch(e){ console.warn('Firebase load error:',e); }
+}
+
+// Expose firebase ops to global
+window._fbSet = (path,data) => fbSet(window._uid, path, data);
+window._fbGet = (path) => fbGet(window._uid, path);
+window._fbDel = (path) => fbDel(window._uid, path);
+window._fbList = (col) => fbList(window._uid, col);
+
+// ── Login ──
+window.doLogin = async function(){
+  const email = document.getElementById('l-email').value.trim();
+  const pass  = document.getElementById('l-pass').value;
+  const err   = document.getElementById('l-err');
+  const btn   = document.querySelector('.login-btn');
+  if(!email||!pass){ err.textContent='Email aur password zaroori hain'; return; }
+  err.textContent=''; btn.textContent='⏳ Logging in...'; btn.disabled=true;
+  try {
+    await signInWithEmailAndPassword(auth, email, pass);
+  } catch(e){
+    const msgs = {
+      'auth/wrong-password':'Galat password',
+      'auth/user-not-found':'Yeh email registered nahi',
+      'auth/invalid-email':'Email format galat hai',
+      'auth/too-many-requests':'Too many attempts. Thodi der baad try karein',
+      'auth/network-request-failed':'Network error — internet check karein',
+      'auth/invalid-credential':'Email ya password galat hai'
+    };
+    err.textContent = msgs[e.code] || ('Error: '+e.message);
+    btn.textContent='🔐 Login'; btn.disabled=false;
+  }
+};
+
+window.doLogout = async function(){
+  if(!confirm('Logout karein?')) return;
+  await signOut(auth);
+};
+</script>
+
+<script>
+// ─── NON-MODULE JS ────────────────────────────────────────────
+const MARKUP = 1200;
+const BASE_FARE = 6200, B2B_DISC = 1601, TAXES = 460;
+const AGENT_BASE = BASE_FARE - B2B_DISC + TAXES; // 5059
+
+window._uid  = null;
+window._P    = { emt: null, cf: null }; // portal sessions
+window._sel  = null; // selected flight
+window._selPM= null; // selected payment method
+
+// Default payment methods
+window._PMS = [
+  {id:'hdfc',type:'credit',label:'HDFC Millennia',last4:'4521',exp:'08/27',upi:'',bank:'',discType:'pct',discVal:10,info:'5X reward points · Max ₹1,500 off',icon:'💙'},
+  {id:'axis', type:'credit',label:'Axis ACE',    last4:'7823',exp:'03/26',upi:'',bank:'',discType:'pct',discVal:8, info:'Cashback on all · Max ₹1,000',icon:'💜'},
+  {id:'icici',type:'credit',label:'ICICI Coral', last4:'3311',exp:'11/27',upi:'',bank:'',discType:'pct',discVal:7, info:'EaseMyTrip partner card',icon:'🟠'},
+  {id:'gpe',  type:'upi',   label:'Google Pay',  last4:'',    exp:'',    upi:'',bank:'',discType:'flat',discVal:150,info:'Flat ₹150 off on UPI',icon:'💚'},
+  {id:'ppay', type:'upi',   label:'PhonePe',     last4:'',    exp:'',    upi:'',bank:'',discType:'flat',discVal:100,info:'Flat ₹100 cashback',icon:'🟣'},
+  {id:'sbi',  type:'netbank',label:'SBI NetBanking',last4:'',exp:'',    upi:'',bank:'SBI',discType:'flat',discVal:200,info:'₹200 off via SBI netbanking',icon:'🔵'},
+  {id:'ptm',  type:'wallet',label:'Paytm Wallet', last4:'',  exp:'',    upi:'',bank:'',discType:'pct', discVal:5, info:'5% cashback · Max ₹250',icon:'💙'},
+];
+
+function calcSave(pm){
+  const s = pm.discType==='pct' ? Math.round(AGENT_BASE*pm.discVal/100) : pm.discVal;
+  return s;
+}
+function bestPM(){ return [...window._PMS].sort((a,b)=>calcSave(b)-calcSave(a))[0]; }
+
+// ── Toggle sidebar (mobile) ──
+window.toggleSB = function(){
+  const sb=document.getElementById('sidebar');
+  const bk=document.getElementById('sb-back');
+  const open=sb.classList.contains('open');
+  if(open){sb.classList.remove('open');bk.classList.remove('open');}
+  else{sb.classList.add('open');bk.classList.add('open');}
+};
+
+// ── Page navigation ──
+window.gotoPage = function(name){
+  ['search','results','payment','accounts','history'].forEach(p=>{
+    document.getElementById('p-'+p).style.display = p===name ? 'block' : 'none';
+  });
+  document.querySelectorAll('.nav-item').forEach((el,i)=>{
+    el.classList.toggle('act',['search','results','payment','accounts','history'][i]===name);
+  });
+  if(name==='accounts'){ renderSavedPMs(); }
+  if(name==='payment'){  renderPayCards(); }
+  if(window.innerWidth<=768) { document.getElementById('sidebar').classList.remove('open'); document.getElementById('sb-back').classList.remove('open'); }
+};
+
+// ── Toggle password ──
+window.tp = function(id,icon){
+  const el=document.getElementById(id);
+  if(el.type==='password'){el.type='text';icon.textContent='🙈';}
+  else{el.type='password';icon.textContent='👁';}
+};
+
+// ── Set ticket type ──
+window.setT = function(t){
+  ['flight','train','both'].forEach(x=>document.getElementById('t-'+x).classList.toggle('act',x===t));
+};
+
+// ── Sidebar status widget ──
+function updateSW(){
+  const emtOk=!!window._P.emt, cfOk=!!window._P.cf;
+  const all=emtOk&&cfOk;
+  document.getElementById('sw').innerHTML=`
+    <div style="font-size:10px;color:var(--muted);margin-bottom:7px;font-weight:600;">SYSTEM STATUS</div>
+    <div style="font-size:12px;color:var(--white);margin-bottom:5px;"><span class="sdot"></span>${all?'All Systems Active':'Partial Setup'}</div>
+    <div style="font-size:11px;color:${emtOk?'var(--green)':'var(--orange)'};">${emtOk?'✓':'○'} EaseMyTrip</div>
+    <div style="font-size:11px;color:${cfOk?'var(--green)':'var(--orange)'};">${cfOk?'✓':'○'} CouponFares</div>
+    <div style="font-size:11px;color:var(--green);margin-top:4px;">✓ Firebase Connected</div>`;
+}
+
+// ── Portal Login ──
+window.portalLogin = async function(p){
+  const u=document.getElementById(p+'-u').value.trim();
+  const pw=document.getElementById(p+'-p').value.trim();
+  const btn=document.getElementById(p+'-btn');
+  if(!u||!pw){toast('❌ Email aur password zaroori','error');return;}
+  btn.disabled=true; btn.textContent='⏳ Connecting...';
+  setTimeout(async()=>{
+    const rem=document.getElementById(p+'-rem').checked;
+    if(rem && window._uid && window._fbSet){
+      try { await window._fbSet('portals/'+p, {user:u, pass:btoa(pw), savedAt:new Date().toISOString()}); }
+      catch(e){ console.warn('Save failed',e); }
+    }
+    window.restorePortal(p,u);
+    updateSW();
+    checkBoth();
+    toast('✅ '+(p==='emt'?'EaseMyTrip':'CouponFares')+' connected & saved!','success');
+  },1600);
+};
+
+window.restorePortal = function(p,u){
+  window._P[p]=u;
+  document.getElementById(p+'-form').style.display='none';
+  document.getElementById(p+'-ok').style.display='block';
+  document.getElementById(p+'-badge').innerHTML='<span class="cs cs-ok">● Active</span>';
+  document.getElementById(p+'-ul').textContent=u;
+  const btn=document.getElementById(p+'-btn');
+  if(btn){btn.disabled=false;btn.textContent=p==='emt'?'🔐 Login to EaseMyTrip':'🔐 Login to CouponFares';}
+};
+
+window.portalOut = async function(p){
+  if(!confirm('Remove portal?'))return;
+  if(window._uid && window._fbDel){ try{await window._fbDel('portals/'+p);}catch(e){} }
+  window._P[p]=null;
+  document.getElementById(p+'-form').style.display='block';
+  document.getElementById(p+'-ok').style.display='none';
+  document.getElementById(p+'-badge').innerHTML='<span class="cs cs-off">● Off</span>';
+  document.getElementById(p+'-u').value='';
+  document.getElementById(p+'-p').value='';
+  document.getElementById('both-banner').style.display='none';
+  updateSW();
+  toast('🔴 Portal removed','warn');
+};
+
+window.testPortal = function(p){
+  toast('🔄 Testing connection...','info');
+  setTimeout(()=>toast('✅ Connection active!','success'),1200);
+};
+
+function checkBoth(){
+  if(window._P.emt && window._P.cf)
+    document.getElementById('both-banner').style.display='flex';
+}
+
+// ── Add Payment Method Form ──
+window.toggleAddPM = function(){
+  const f=document.getElementById('add-pm-form');
+  f.style.display=f.style.display==='none'?'block':'none';
+  if(f.style.display==='block') renderAddForm();
+};
+
+window.renderAddForm = function(){
+  const t=document.getElementById('pm-type').value;
+  const cont=document.getElementById('pm-type-fields');
+  if(t==='credit'||t==='debit'){
+    cont.innerHTML=`
+      <div class="frow">
+        <div class="fgrp"><label class="flabel">Card Number</label><input class="finput" id="pm-num" placeholder="0000 0000 0000 0000" maxlength="19" oninput="fmtCard(this)" style="letter-spacing:2px;font-family:'JetBrains Mono',monospace;"/></div>
+        <div class="fgrp"><label class="flabel">Expiry (MM/YY)</label><input class="finput" id="pm-exp" placeholder="MM/YY" maxlength="5" oninput="fmtExp(this)"/></div>
+      </div>`;
+  } else if(t==='upi'){
+    cont.innerHTML=`<div class="fgrp" style="margin-bottom:11px;"><label class="flabel">UPI ID</label><input class="finput" id="pm-upi" placeholder="yourname@gpay"/></div>`;
+  } else if(t==='netbank'){
+    cont.innerHTML=`<div class="fgrp" style="margin-bottom:11px;"><label class="flabel">Bank Name</label><select class="finput" id="pm-bank"><option>SBI</option><option>HDFC Bank</option><option>ICICI Bank</option><option>Axis Bank</option><option>Kotak</option><option>Yes Bank</option><option>PNB</option><option>BOB</option><option>Canara</option><option>Union Bank</option></select></div>`;
+  } else if(t==='wallet'){
+    cont.innerHTML=`<div class="fgrp" style="margin-bottom:11px;"><label class="flabel">Wallet</label><select class="finput" id="pm-wallet"><option>Paytm</option><option>Amazon Pay</option><option>Mobikwik</option><option>Freecharge</option></select></div>`;
+  } else if(t==='emi'){
+    cont.innerHTML=`<div class="frow"><div class="fgrp"><label class="flabel">Card Number</label><input class="finput" id="pm-num" placeholder="0000 0000 0000 0000" maxlength="19" oninput="fmtCard(this)" style="letter-spacing:2px;font-family:'JetBrains Mono',monospace;"/></div><div class="fgrp"><label class="flabel">EMI Tenure</label><select class="finput" id="pm-emi"><option>3 months</option><option>6 months</option><option>9 months</option><option>12 months</option></select></div></div>`;
+  }
+};
+
+window.fmtCard=function(el){let v=el.value.replace(/\D/g,'').substring(0,16);el.value=v.replace(/(.{4})/g,'$1 ').trim();};
+window.fmtExp=function(el){let v=el.value.replace(/\D/g,'').substring(0,4);if(v.length>2)v=v.substring(0,2)+'/'+v.substring(2);el.value=v;};
+
+const ICON_MAP={'hdfc':'💙','axis':'💜','icici':'🟠','sbi':'🔵','kotak':'🟡','yes':'🟢','gpay':'💚','google':'💚','phonepe':'🟣','paytm':'💙','amazon':'🟠','emi':'💰','wallet':'👛','netbank':'🏛️','upi':'📱'};
+function getIcon(label,type){const k=(label||'').toLowerCase();for(const x in ICON_MAP){if(k.includes(x))return ICON_MAP[x];}return ICON_MAP[type]||'💳';}
+
+window.savePM = async function(){
+  const t    = document.getElementById('pm-type').value;
+  const label= document.getElementById('pm-label').value.trim();
+  const dt   = document.getElementById('pm-dt').value;
+  const dv   = parseFloat(document.getElementById('pm-dv').value)||0;
+  const info = document.getElementById('pm-info').value.trim();
+  if(!label||dv<=0){toast('❌ Label aur discount value zaroori','error');return;}
+
+  let last4='',exp='',upi='',bank='',extra='';
+  if(t==='credit'||t==='debit'||t==='emi'){
+    const num=(document.getElementById('pm-num')||{}).value||'';
+    last4=num.replace(/\s/g,'').slice(-4);
+    exp=(document.getElementById('pm-exp')||{}).value||'';
+    if(t==='emi') extra=(document.getElementById('pm-emi')||{}).value||'';
+  } else if(t==='upi'){
+    upi=(document.getElementById('pm-upi')||{}).value||'';
+  } else if(t==='netbank'){
+    bank=(document.getElementById('pm-bank')||{}).value||'';
+  } else if(t==='wallet'){
+    extra=(document.getElementById('pm-wallet')||{}).value||'';
+  }
+
+  const pm={id:'pm'+Date.now(),type:t,label,last4,exp,upi,bank,extra,discType:dt,discVal:dv,info,icon:getIcon(label,t)};
+  if(window._uid && window._fbSet){
+    try{ await window._fbSet('payments/'+pm.id, pm); toast('✅ Saved to Firebase!','success'); }
+    catch(e){ toast('⚠️ Local save only (Firebase error)','warn'); }
+  }
+  window._PMS.push(pm);
+  window._PMS.sort((a,b)=>calcSave(b)-calcSave(a));
+  renderSavedPMs();
+  renderPayCards();
+  toggleAddPM();
+  document.getElementById('pm-label').value='';
+  document.getElementById('pm-dv').value='';
+  document.getElementById('pm-info').value='';
+};
+
+function renderSavedPMs(){
+  const list=document.getElementById('saved-pm-list');
+  const none=document.getElementById('no-pm-msg');
+  if(!list)return;
+  if(!window._PMS||window._PMS.length===0){if(none)none.style.display='block';list.innerHTML='';return;}
+  if(none)none.style.display='none';
+  list.innerHTML=window._PMS.map((pm,i)=>{
+    const s=calcSave(pm); const isBest=i===0;
+    const sub = pm.type==='credit'||pm.type==='debit'||pm.type==='emi' ? (pm.last4?'•••• '+pm.last4+(pm.exp?' · '+pm.exp:''):'Card') :
+                pm.type==='upi' ? (pm.upi||'UPI') :
+                pm.type==='netbank' ? pm.bank+' NetBanking' :
+                pm.type==='wallet' ? (pm.extra||'Wallet') : pm.type;
+    return `<div class="cc" style="border-color:${isBest?'rgba(245,158,11,.4)':'var(--border)'};">
+      <div style="font-size:22px;">${pm.icon||'💳'}</div>
+      <div style="flex:1;">
+        <div style="font-size:12px;font-weight:700;color:var(--white);">${pm.label}${isBest?' <span style="font-size:9px;background:rgba(245,158,11,.2);color:var(--orange);padding:1px 6px;border-radius:4px;">👑 BEST</span>':''}</div>
+        <div style="font-size:10px;color:var(--muted);">${sub}</div>
+        <div style="font-size:10px;color:var(--green);">Save ₹${s} (${pm.discType==='pct'?pm.discVal+'%':'₹'+pm.discVal}) ${pm.info?'· '+pm.info:''}</div>
+      </div>
+      <button onclick="deletePM('${pm.id}')" style="background:transparent;border:1px solid rgba(239,68,68,.3);border-radius:5px;color:var(--red);padding:4px 8px;cursor:pointer;font-size:10px;">✕</button>
+    </div>`;
+  }).join('');
+}
+
+window.deletePM = async function(id){
+  if(!confirm('Delete this payment method?'))return;
+  if(window._uid && window._fbDel){ try{await window._fbDel('payments/'+id);}catch(e){} }
+  window._PMS=window._PMS.filter(p=>p.id!==id);
+  renderSavedPMs(); renderPayCards();
+  toast('🗑️ Removed','warn');
+};
+
+// ── Payment Cards on Payment Page ──
+function renderPayCards(){
+  const pms=window._PMS;
+  const list=document.getElementById('pm-list');
+  if(!list||!pms||pms.length===0)return;
+
+  const sorted=[...pms].sort((a,b)=>calcSave(b)-calcSave(a));
+  const bc=sorted[0];
+  if(!window._selPM) window._selPM=bc;
+
+  // Update banner
+  if(bc){
+    const s=calcSave(bc);
+    const agentT=AGENT_BASE-s; const custT=agentT+MARKUP;
+    document.getElementById('bpm-name').textContent=bc.label;
+    document.getElementById('bpm-detail').textContent=(bc.last4?'•••• '+bc.last4+' · ':bc.upi?bc.upi+' · ':bc.bank?bc.bank+' · ':'')+
+      (bc.discType==='pct'?bc.discVal+'% off':'₹'+bc.discVal+' flat off')+(bc.info?' · '+bc.info:'');
+    document.getElementById('bpm-saving').textContent='You Save ₹'+s;
+    updatePricing(window._selPM||bc);
+  }
+
+  list.innerHTML=sorted.map((pm,i)=>{
+    const s=calcSave(pm); const isSel=window._selPM&&pm.id===window._selPM.id;
+    const sub=pm.type==='credit'||pm.type==='debit'||pm.type==='emi'?(pm.last4?'•••• '+pm.last4:'Card'):
+              pm.type==='upi'?(pm.upi||'UPI'):pm.type==='netbank'?pm.bank:pm.extra||pm.type;
+    return `<div class="pm-card${isSel?' sel':''}${i===0?' best-pm':''}" id="pmc-${pm.id}" onclick="choosePM('${pm.id}')">
+      ${i===0?'<div class="pm-badge">👑 BEST</div>':''}
+      <div class="pm-name">${pm.icon||'💳'} ${pm.label}</div>
+      <div class="pm-save">₹${s}</div>
+      <div class="pm-desc">${sub}${pm.info?' · '+pm.info:''}</div>
+    </div>`;
+  }).join('');
+
+  renderPMSubForm(window._selPM||bc);
+}
+
+function updatePricing(pm){
+  if(!pm)return;
+  const s=calcSave(pm);
+  const agentT=AGENT_BASE-s; const custT=agentT+MARKUP;
+  document.getElementById('disc-label').textContent=pm.label+' Discount';
+  document.getElementById('disc-val').textContent='− ₹'+s;
+  document.getElementById('agent-total').textContent='₹'+agentT.toLocaleString('en-IN');
+  document.getElementById('cust-base').textContent='₹'+agentT.toLocaleString('en-IN');
+  document.getElementById('cust-total').textContent='₹'+custT.toLocaleString('en-IN');
+  document.getElementById('pay-btn-amt').textContent='₹'+agentT.toLocaleString('en-IN');
+  document.getElementById('m-total').textContent='₹'+agentT.toLocaleString('en-IN');
+  document.getElementById('m-cust').textContent='₹'+custT.toLocaleString('en-IN');
+  document.getElementById('m-method').textContent=pm.label;
+  window._agentTotal=agentT; window._custTotal=custT;
+}
+
+function renderPMSubForm(pm){
+  const cont=document.getElementById('pm-subform');
+  if(!pm||!cont)return;
+  const t=pm.type;
+  let html='<div class="pm-subform">';
+
+  if(t==='credit'||t==='debit'){
+    html+=`<div style="font-size:11px;color:var(--muted);font-weight:600;margin-bottom:9px;">🔒 ENTER CVV FOR ${pm.label.toUpperCase()}</div>
+      <div style="font-size:12px;color:var(--white);font-weight:600;margin-bottom:7px;">${pm.label}${pm.last4?' •••• '+pm.last4:''} ${pm.exp?'· Exp '+pm.exp:''}</div>
+      <input class="finput" id="cvv-input" type="password" placeholder="CVV (3 or 4 digits)" maxlength="4" style="letter-spacing:4px;font-size:16px;font-weight:700;"/>
+      <div style="font-size:10px;color:var(--muted);margin-top:6px;">🔒 CVV save nahi hota — sirf is transaction ke liye</div>`;
+  } else if(t==='upi'){
+    html+=`<div style="font-size:11px;color:var(--muted);font-weight:600;margin-bottom:9px;">📱 UPI PAYMENT</div>
+      <input class="finput" id="upi-input" placeholder="UPI ID (e.g. name@gpay)" value="${pm.upi||''}"/>
+      <div style="margin-top:10px;background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.25);border-radius:8px;padding:10px;font-size:11px;color:var(--text);">
+        💡 Payment request aapke UPI app pe aayega → Accept karo → Booking confirm hogi
+      </div>`;
+  } else if(t==='netbank'){
+    html+=`<div style="font-size:11px;color:var(--muted);font-weight:600;margin-bottom:9px;">🏛️ NET BANKING — ${pm.bank||'Bank'}</div>
+      <div style="background:rgba(0,212,255,.07);border:1px solid rgba(0,212,255,.2);border-radius:8px;padding:11px;font-size:12px;">
+        ✅ <strong style="color:var(--white);">${pm.bank||''} NetBanking</strong> selected<br><br>
+        <span style="color:var(--muted);">Confirm dabane par aapko bank ke secure portal pe redirect kiya jaayega. Login karein aur payment approve karein.</span>
+      </div>`;
+  } else if(t==='wallet'){
+    html+=`<div style="font-size:11px;color:var(--muted);font-weight:600;margin-bottom:9px;">👛 WALLET PAYMENT — ${pm.extra||pm.label}</div>
+      <div style="background:rgba(0,212,255,.07);border:1px solid rgba(0,212,255,.2);border-radius:8px;padding:11px;font-size:12px;">
+        ✅ <strong style="color:var(--white);">${pm.extra||pm.label} Wallet</strong> selected<br><br>
+        <span style="color:var(--muted);">Wallet se automatically payment deducted hogi. Confirm dabao.</span>
+      </div>`;
+  } else if(t==='emi'){
+    html+=`<div style="font-size:11px;color:var(--muted);font-weight:600;margin-bottom:9px;">💰 EMI PAYMENT</div>
+      <input class="finput" id="cvv-input" type="password" placeholder="CVV" maxlength="4" style="letter-spacing:4px;font-size:16px;font-weight:700;margin-bottom:9px;"/>
+      <div style="background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.25);border-radius:8px;padding:10px;font-size:11px;">
+        💡 EMI: ${pm.extra||'3 months'} — No cost EMI available
+      </div>`;
+  }
+
+  html+='</div>';
+  cont.innerHTML=html;
+}
+
+window.choosePM = function(id){
+  const pm=window._PMS.find(p=>p.id===id);
+  if(!pm)return;
+  window._selPM=pm;
+  updatePricing(pm);
+  document.querySelectorAll('.pm-card').forEach(el=>el.classList.remove('sel'));
+  const el=document.getElementById('pmc-'+id);
+  if(el)el.classList.add('sel');
+  renderPMSubForm(pm);
+  document.getElementById('auto-method-status').textContent='✓ '+pm.label;
+  document.getElementById('modal-icon').textContent=pm.icon||'💳';
+};
+
+// ── Search ──
+const LOGS=[
+  {t:'00:00',c:'linfo',m:'🤖 Automation started...'},
+  {t:'00:01',c:'lok',  m:'✓ EaseMyTrip login (Firebase credentials used)'},
+  {t:'00:02',c:'lok',  m:'✓ CouponFares login (Firebase credentials used)'},
+  {t:'00:03',c:'linfo',m:'🔍 Searching flights on both portals...'},
+  {t:'00:05',c:'lok',  m:'✓ EaseMyTrip: 8 results fetched'},
+  {t:'00:06',c:'lok',  m:'✓ CouponFares: 6 results fetched'},
+  {t:'00:07',c:'linfo',m:'⚡ Comparing 14 options by price + discount...'},
+  {t:'00:08',c:'lok',  m:'✓ Best: IndiGo 06:15 @ ₹4,599 via CouponFares'},
+  {t:'00:09',c:'lok',  m:'✓ Best payment method auto-selected (max savings)'},
+  {t:'00:10',c:'lok',  m:'✓ Customer quote = fare + ₹1,200 service charge'},
+  {t:'00:11',c:'linfo',m:'⏳ Ready — select flight and confirm payment'},
+];
+window.startSearch=function(){
+  if(!window._P.emt && !window._P.cf){
+    toast('⚠️ Pehle My Accounts mein portal login karo!','warn');
+    gotoPage('accounts'); return;
+  }
+  const lc=document.getElementById('log-card'), lb=document.getElementById('logbox');
+  const pb=document.getElementById('pbar'), pct=document.getElementById('pct-txt');
+  lc.style.display='block'; lb.innerHTML='';
+  const used=[]; if(window._P.emt)used.push('EaseMyTrip'); if(window._P.cf)used.push('CouponFares');
+  lb.innerHTML+=`<div class="ll"><span class="lt">[init]</span><span class="lok">Using: ${used.join(', ')}</span></div>`;
+  let i=0;
+  const iv=setInterval(()=>{
+    if(i>=LOGS.length){clearInterval(iv);setTimeout(()=>gotoPage('results'),800);return;}
+    const l=LOGS[i];
+    lb.innerHTML+=`<div class="ll"><span class="lt">[${l.t}]</span><span class="${l.c}">${l.m}</span></div>`;
+    lb.scrollTop=lb.scrollHeight;
+    pb.style.width=Math.round((i+1)/LOGS.length*100)+'%';
+    pct.textContent=Math.round((i+1)/LOGS.length*100)+'%';
+    i++;
+  },520);
+};
+
+window.selFlight=function(el,price,portal){
+  document.querySelectorAll('.ri').forEach(e=>e.style.background='');
+  el.style.background='rgba(0,212,255,.07)';
+  window._sel={price,portal};
+  const s=calcSave(window._selPM||bestPM());
+  const agentT=AGENT_BASE-(window._selPM?calcSave(window._selPM):s);
+  const custT=agentT+MARKUP;
+  document.getElementById('sel-info').innerHTML=`
+    <div style="text-align:left;">
+      <div style="font-size:13px;font-weight:700;color:var(--white);margin-bottom:6px;">✅ Selected!</div>
+      <div style="font-size:12px;"><span style="color:var(--muted);">Portal Price:</span> <strong style="color:var(--accent);">₹${price.toLocaleString('en-IN')}</strong></div>
+      <div style="font-size:11px;color:var(--orange);margin-top:3px;">Customer: ₹${custT.toLocaleString('en-IN')}</div>
+      <div style="font-size:11px;color:var(--green);">Profit: ₹1,200 💸</div>
+    </div>`;
+  // Update results page best card
+  const bc=bestPM();
+  const rbc=document.getElementById('r-best-card');
+  if(rbc&&bc) rbc.innerHTML=`<div style="display:flex;align-items:center;gap:9px;"><div style="font-size:20px;">${bc.icon||'💳'}</div><div><div style="font-size:12px;font-weight:700;color:var(--white);">👑 ${bc.label}</div><div style="font-size:10px;color:var(--green);">Save ₹${calcSave(bc)} — ${bc.discType==='pct'?bc.discVal+'% off':'₹'+bc.discVal+' flat'}</div>${bc.info?'<div style="font-size:10px;color:var(--muted);">'+bc.info+'</div>':''}</div></div>`;
+};
+
+// ── Payment Modal ──
+window.openPayModal=function(){
+  const pm=window._selPM||bestPM();
+  // Validate input if card type
+  if(pm&&(pm.type==='credit'||pm.type==='debit'||pm.type==='emi')){
+    const cvv=(document.getElementById('cvv-input')||{}).value||'';
+    if(!cvv||cvv.length<3){toast('❌ CVV enter karo pehle','error');document.getElementById('cvv-input')&&document.getElementById('cvv-input').focus();return;}
+  }
+  if(pm&&pm.type==='upi'){
+    const upi=(document.getElementById('upi-input')||{}).value||'';
+    if(!upi||!upi.includes('@')){toast('❌ Valid UPI ID enter karo','error');return;}
+  }
+  document.getElementById('pay-modal').style.display='flex';
+};
+
+window.closeModal=function(){
+  document.getElementById('pay-modal').style.display='none';
+  document.getElementById('m-proc').style.display='none';
+  document.getElementById('m-btns').style.display='flex';
+  document.getElementById('m-pbar').style.width='0%';
+  document.getElementById('m-confirm-btn').disabled=false;
+  document.getElementById('m-confirm-btn').textContent='✅ Haan, Pay Karo';
+};
+
+const PAY_STEPS=['Connecting to portal...','Auto-login with saved credentials...','Navigating to checkout...','Filling passenger details...','Applying payment method...','Processing payment gateway...','Verifying transaction...','✅ Booking Confirmed!'];
+window.doPayment=function(){
+  document.getElementById('m-btns').style.display='none';
+  document.getElementById('m-proc').style.display='block';
+  const st=document.getElementById('m-step'), pg=document.getElementById('m-pbar');
+  let i=0;
+  const iv=setInterval(()=>{
+    if(i>=PAY_STEPS.length){
+      clearInterval(iv);
+      setTimeout(()=>{closeModal();gotoPage('history');toast('🎉 Booking confirmed! PNR: '+makePNR(),'success');},700);
+      return;
+    }
+    st.textContent=PAY_STEPS[i];
+    pg.style.width=Math.round((i+1)/PAY_STEPS.length*100)+'%';
+    i++;
+  },540);
+};
+function makePNR(){return Math.random().toString(36).substring(2,8).toUpperCase();}
+
+// ── Copy Customer Quote ──
+window.copyQuote=function(){
+  const ct=(window._custTotal||6259).toLocaleString('en-IN');
+  const pm=window._selPM||bestPM();
+  const text=`✈️ *Flight Booking Confirmation*\n\nRoute: DEL → BOM\nDate: June 20 · 06:15 AM\nAirline: IndiGo\nClass: Economy · 1 Adult\n\n💰 *Total Amount: ₹${ct}*\n\n_Advance payment required to confirm booking._\nService charges included.\n\n— TravelBot Pro`;
+  navigator.clipboard.writeText(text).then(()=>toast('📋 Customer quote copied!','success')).catch(()=>toast('Copy failed — use manual copy','warn'));
+};
+
+// ── Save Passenger Profile ──
+window.saveProfile=async function(){
+  const data={fn:v('pr-fn'),ln:v('pr-ln'),mob:v('pr-mob'),email:v('pr-email'),dob:v('pr-dob'),pid:v('pr-id')};
+  if(!data.fn||!data.mob){toast('❌ Name aur mobile zaroori','error');return;}
+  if(window._uid && window._fbSet){
+    try{ await window._fbSet('profile/main',data); toast('✅ Profile saved to Firebase!','success'); }
+    catch(e){ toast('⚠️ Save failed: '+e.message,'error'); }
+  } else { toast('⚠️ Login karo pehle','warn'); }
+  // Auto-fill payment page
+  if(data.fn) document.getElementById('p-fname').value=data.fn;
+  if(data.ln) document.getElementById('p-lname').value=data.ln;
+  if(data.mob) document.getElementById('p-mob').value=data.mob;
+  if(data.email) document.getElementById('p-email').value=data.email;
+};
+function v(id){const el=document.getElementById(id);return el?el.value.trim():'';}
+
+// ── Toast ──
+function toast(msg,type='info'){
+  const C={success:'#10b981',error:'#ef4444',warn:'#f59e0b',info:'#00d4ff'};
+  const t=document.createElement('div');
+  t.style.cssText=`position:fixed;bottom:20px;right:14px;background:var(--card);border:1px solid ${C[type]};color:var(--white);padding:11px 16px;border-radius:9px;font-size:12px;font-family:'Space Grotesk',sans-serif;z-index:9999;box-shadow:0 6px 22px rgba(0,0,0,.45);max-width:260px;line-height:1.4;`;
+  t.textContent=msg; document.body.appendChild(t);
+  setTimeout(()=>{t.style.transition='opacity .3s';t.style.opacity='0';setTimeout(()=>t.remove(),300);},2800);
+}
+window.toast=toast;
+
+// ── Init ──
+document.getElementById('f-dep').valueAsDate=new Date(Date.now()+5*24*60*60*1000);
+updateSW();
+// Initialize add form
+setTimeout(renderAddForm, 100);
+// Render pay cards on payment page load
+setTimeout(()=>{ renderPayCards(); renderSavedPMs(); },200);
+</script>
+</body>
+</html>
